@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.transformWhile
 import kotlinx.serialization.json.JsonObject
 import net.primal.core.networking.sockets.NostrIncomingMessage
 import net.primal.core.networking.sockets.NostrSocketClientImpl
+import net.primal.core.networking.sockets.SILENCE_THRESHOLD
 import net.primal.core.networking.sockets.errors.NostrNoticeException
 import net.primal.core.networking.sockets.filterBySubscriptionId
 import net.primal.core.networking.sockets.toPrimalSubscriptionId
@@ -148,7 +149,7 @@ internal class BasePrimalApiClient(
             socketClient.incomingMessages
                 .filterBySubscriptionId(id = subscriptionId)
                 .transformWhileEventsAreIncoming()
-                .timeout(QUERY_TIMEOUT)
+                .timeout(SILENCE_THRESHOLD)
                 .toList()
         } catch (error: TimeoutCancellationException) {
             // Convert to a NetworkException so callers surface a retryable error.
