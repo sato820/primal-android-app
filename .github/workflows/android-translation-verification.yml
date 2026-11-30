@@ -1,0 +1,28 @@
+name: Verify Android translation cache
+on:
+  push:
+    branches: [codex/verify-note-translation-1055]
+permissions:
+  contents: read
+jobs:
+  aosp:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install the Android API 37 platform if absent
+        run: |
+          if [[ ! -f "$ANDROID_HOME/platforms/android-37/android.jar" && ! -f "$ANDROID_HOME/platforms/android-37.0/android.jar" ]]; then
+            sdkmanager --install 'platforms;android-37'
+          fi
+      - name: Run the AOSP cache regression tests with a fixture
+        run: |
+          mkdir -p app/src/aosp
+          cp verification/google-services.fixture.json app/src/aosp/google-services.json
+          bash ./gradlew --no-daemon :app:testAospDebugUnitTest --tests '*NoteTranslationCacheKeyTest'
