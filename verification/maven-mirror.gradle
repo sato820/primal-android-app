@@ -1,0 +1,16 @@
+// The hosted runner repeatedly fails to download this large JAR from Maven Central.
+settingsEvaluated { settings ->
+    settings.dependencyResolutionManagement.repositories {
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = 'MavenCentralGoogleMirror'
+                    url = 'https://maven-central.storage-download.googleapis.com/maven2'
+                }
+            }
+            filter {
+                includeModule('org.robolectric', 'nativeruntime-dist-compat')
+            }
+        }
+    }
+}

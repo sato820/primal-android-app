@@ -25,4 +25,4 @@ jobs:
         run: |
           mkdir -p app/src/aosp
           cp verification/google-services.fixture.json app/src/aosp/google-services.json
-          bash ./gradlew --no-daemon :app:testAospDebugUnitTest --tests '*NoteTranslation*Test'
+          bash ./gradlew --no-daemon --init-script verification/maven-mirror.gradle :app:testAospDebugUnitTest --tests '*NoteTranslation*Test'
